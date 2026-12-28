@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi import APIRouter, BackgroundTasks, HTTPException, status, Depends
 from pydantic import BaseModel, Field
 from typing import List, Optional, Literal
 from app.services.rag_service import query_rag_pipeline
@@ -8,6 +8,31 @@ from app.services.intent import classify_intent
 from app.services.lead_scoring import process_and_store_lead
 
 router = APIRouter()
+
+
+def _run_post_response_analytics(session_id: str, message: str, turn_id: Optional[str]) -> None:
+    """Run intent classification and lead scoring off the user-facing response path."""
+    try:
+        intent_res = classify_intent(message)
+        detected_intent = intent_res.get("intent", "Support")
+
+        if turn_id:
+            try:
+                from bson import ObjectId
+                from app.db.mongo import get_conversations_collection
+                conversations = get_conversations_collection()
+                conversations.update_one({"_id": ObjectId(turn_id)}, {"$set": {"intent": detected_intent}})
+            except Exception:
+                pass
+
+        if detected_intent in ["Sales", "Pricing"]:
+            process_and_store_lead(
+                session_id=session_id,
+                conversation_text=message,
+                intent=detected_intent
+            )
+    except Exception as le:
+        print(f"Warning: Lead scoring processing error: {le}")
 
 
 
@@ -27,7 +52,11 @@ class ChatResponse(BaseModel):
     conversation_id: Optional[str] = Field(None, description="The unique ID of the conversation turn stored in MongoDB")
 
 @router.post("/chat", response_model=ChatResponse, summary="Send message and receive RAG answer")
-def chat_endpoint(request: ChatRequest, current_user: str = Depends(get_current_user)):
+def chat_endpoint(
+    request: ChatRequest,
+    background_tasks: BackgroundTasks,
+    current_user: str = Depends(get_current_user),
+):
 
     if not request.message.strip():
         raise HTTPException(
@@ -45,29 +74,13 @@ def chat_endpoint(request: ChatRequest, current_user: str = Depends(get_current_
             answer=result["answer"]
         )
 
-        # Classify message intent & conditionally trigger lead capture for Sales / Pricing queries
-        try:
-            intent_res = classify_intent(request.message)
-            detected_intent = intent_res.get("intent", "Support")
-            
-            # Save intent to the conversation turn document in MongoDB
-            try:
-                from bson import ObjectId
-                from app.db.mongo import get_conversations_collection
-                conversations = get_conversations_collection()
-                conversations.update_one({"_id": ObjectId(turn_id)}, {"$set": {"intent": detected_intent}})
-            except Exception:
-                pass
-            
-            if detected_intent in ["Sales", "Pricing"]:
-                process_and_store_lead(
-                    session_id=request.session_id,
-                    conversation_text=request.message,
-                    intent=detected_intent
-                )
-        except Exception as le:
-            print(f"Warning: Lead scoring processing error: {le}")
-
+        # Defer intent classification & lead capture so /chat responds immediately after RAG generation
+        background_tasks.add_task(
+            _run_post_response_analytics,
+            session_id=request.session_id,
+            message=request.message,
+            turn_id=turn_id,
+        )
 
         return ChatResponse(
             answer=result["answer"],

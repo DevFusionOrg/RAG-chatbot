@@ -3,7 +3,7 @@ import re
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 from pydantic import BaseModel, Field
-from app.services.rag_service import get_llm
+from app.services.rag_service import _extract_text_content, get_llm
 from app.db.mongo import get_leads_collection
 
 class ExtractedLeadInfo(BaseModel):
@@ -44,7 +44,8 @@ JSON Output:"""
         chain = prompt | llm
         response = chain.invoke({"conversation_text": cleaned_text})
         
-        raw_output = response.content if hasattr(response, "content") else str(response)
+        raw_content = response.content if hasattr(response, "content") else response
+        raw_output = _extract_text_content(raw_content)
         
         json_match = re.search(r"\{.*\}", raw_output, re.DOTALL)
         if json_match:

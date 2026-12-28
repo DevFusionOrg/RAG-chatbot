@@ -2,7 +2,7 @@ import json
 import re
 from typing import Dict, Any
 from pydantic import BaseModel, Field
-from app.services.rag_service import get_llm
+from app.services.rag_service import _extract_text_content, get_llm
 
 class IntentClassificationResult(BaseModel):
     intent: str = Field(..., description="Classified intent: Support, Sales, Pricing, or Complaint")
@@ -48,7 +48,8 @@ JSON Output:"""
         chain = prompt | llm
         response = chain.invoke({"message": cleaned_message})
         
-        raw_output = response.content if hasattr(response, "content") else str(response)
+        raw_content = response.content if hasattr(response, "content") else response
+        raw_output = _extract_text_content(raw_content)
         
         # Extract JSON substring if wrapped in markdown code blocks or text
         json_match = re.search(r"\{.*\}", raw_output, re.DOTALL)

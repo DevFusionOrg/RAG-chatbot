@@ -1,0 +1,863 @@
+{
+  "metadata": {
+    "timestamp_utc": "2026-12-27T17:36:59.773741+00:00",
+    "num_queries": 36,
+    "num_single_doc": 25,
+    "num_multi_doc": 5,
+    "num_unanswerable": 6,
+    "embedding_model": "models/gemini-embedding-001",
+    "llm_model": "gemini-3.1-flash-lite",
+    "baseline_chunk_size": 500,
+    "chunk_overlap": 50,
+    "baseline_top_k": 4,
+    "cold_index_load_ms": 26.71,
+    "index_stats": {
+      "300": {
+        "num_files": 10,
+        "num_chunks": 47,
+        "chunk_size": 300,
+        "chunk_overlap": 50,
+        "avg_chunk_chars": 217.3,
+        "index_build_ms": 2515.6
+      },
+      "500": {
+        "num_files": 10,
+        "num_chunks": 31,
+        "chunk_size": 500,
+        "chunk_overlap": 50,
+        "avg_chunk_chars": 327.9,
+        "index_build_ms": 1947.34
+      }
+    }
+  },
+  "latency_benchmark": {
+    "num_queries": 36,
+    "top_k": 4,
+    "pace_ms": 3500,
+    "skip_llm": false,
+    "top1_l2_distance": {
+      "in_corpus": {
+        "count": 30,
+        "mean_ms": 0.5,
+        "p50_ms": 0.5,
+        "p95_ms": 0.58,
+        "min_ms": 0.42,
+        "max_ms": 0.6
+      },
+      "out_of_corpus": {
+        "count": 6,
+        "mean_ms": 0.59,
+        "p50_ms": 0.61,
+        "p95_ms": 0.64,
+        "min_ms": 0.51,
+        "max_ms": 0.65
+      }
+    },
+    "stages": {
+      "query_embedding": {
+        "count": 36,
+        "mean_ms": 532.65,
+        "p50_ms": 473.93,
+        "p95_ms": 819.35,
+        "min_ms": 421.04,
+        "max_ms": 1208.15
+      },
+      "faiss_search": {
+        "count": 36,
+        "mean_ms": 0.54,
+        "p50_ms": 0.46,
+        "p95_ms": 1.02,
+        "min_ms": 0.21,
+        "max_ms": 1.08
+      },
+      "retrieval_total": {
+        "count": 36,
+        "mean_ms": 533.19,
+        "p50_ms": 474.6,
+        "p95_ms": 820.2,
+        "min_ms": 422.05,
+        "max_ms": 1209.19
+      },
+      "llm_ttft": {
+        "count": 36,
+        "mean_ms": 4481.94,
+        "p50_ms": 746.87,
+        "p95_ms": 32107.66,
+        "min_ms": 352.62,
+        "max_ms": 32535.87
+      },
+      "llm_generation": {
+        "count": 36,
+        "mean_ms": 4616.09,
+        "p50_ms": 875.46,
+        "p95_ms": 32344.21,
+        "min_ms": 430.65,
+        "max_ms": 32668.78
+      },
+      "end_to_end": {
+        "count": 36,
+        "mean_ms": 5149.52,
+        "p50_ms": 1396.69,
+        "p95_ms": 32837.74,
+        "min_ms": 882.98,
+        "max_ms": 33117.92
+      }
+    }
+  },
+  "retrieval_ablation": [
+    {
+      "chunk_size": 300,
+      "top_k": 3,
+      "num_queries": 30,
+      "doc_hit_rate": 1.0,
+      "doc_recall": 1.0,
+      "doc_mrr": 1.0,
+      "fact_hit_rate": 0.8667,
+      "fact_recall": 0.9444,
+      "avg_context_chars": 668.8,
+      "single_doc_fact_hit_rate": 0.96,
+      "multi_doc_fact_hit_rate": 0.4,
+      "multi_doc_recall": 1.0,
+      "faiss_search_latency": {
+        "count": 30,
+        "mean_ms": 0.31,
+        "p50_ms": 0.29,
+        "p95_ms": 0.53,
+        "min_ms": 0.17,
+        "max_ms": 0.68
+      }
+    },
+    {
+      "chunk_size": 300,
+      "top_k": 4,
+      "num_queries": 30,
+      "doc_hit_rate": 1.0,
+      "doc_recall": 1.0,
+      "doc_mrr": 1.0,
+      "fact_hit_rate": 0.9667,
+      "fact_recall": 0.9833,
+      "avg_context_chars": 884.0,
+      "single_doc_fact_hit_rate": 1.0,
+      "multi_doc_fact_hit_rate": 0.8,
+      "multi_doc_recall": 1.0,
+      "faiss_search_latency": {
+        "count": 30,
+        "mean_ms": 0.31,
+        "p50_ms": 0.29,
+        "p95_ms": 0.53,
+        "min_ms": 0.17,
+        "max_ms": 0.68
+      }
+    },
+    {
+      "chunk_size": 300,
+      "top_k": 5,
+      "num_queries": 30,
+      "doc_hit_rate": 1.0,
+      "doc_recall": 1.0,
+      "doc_mrr": 1.0,
+      "fact_hit_rate": 1.0,
+      "fact_recall": 1.0,
+      "avg_context_chars": 1072.0,
+      "single_doc_fact_hit_rate": 1.0,
+      "multi_doc_fact_hit_rate": 1.0,
+      "multi_doc_recall": 1.0,
+      "faiss_search_latency": {
+        "count": 30,
+        "mean_ms": 0.31,
+        "p50_ms": 0.29,
+        "p95_ms": 0.53,
+        "min_ms": 0.17,
+        "max_ms": 0.68
+      }
+    },
+    {
+      "chunk_size": 500,
+      "top_k": 3,
+      "num_queries": 30,
+      "doc_hit_rate": 1.0,
+      "doc_recall": 1.0,
+      "doc_mrr": 1.0,
+      "fact_hit_rate": 0.9333,
+      "fact_recall": 0.9667,
+      "avg_context_chars": 992.5,
+      "single_doc_fact_hit_rate": 1.0,
+      "multi_doc_fact_hit_rate": 0.6,
+      "multi_doc_recall": 1.0,
+      "faiss_search_latency": {
+        "count": 30,
+        "mean_ms": 0.13,
+        "p50_ms": 0.13,
+        "p95_ms": 0.17,
+        "min_ms": 0.12,
+        "max_ms": 0.19
+      }
+    },
+    {
+      "chunk_size": 500,
+      "top_k": 4,
+      "num_queries": 30,
+      "doc_hit_rate": 1.0,
+      "doc_recall": 1.0,
+      "doc_mrr": 1.0,
+      "fact_hit_rate": 0.9667,
+      "fact_recall": 0.9833,
+      "avg_context_chars": 1282.6,
+      "single_doc_fact_hit_rate": 1.0,
+      "multi_doc_fact_hit_rate": 0.8,
+      "multi_doc_recall": 1.0,
+      "faiss_search_latency": {
+        "count": 30,
+        "mean_ms": 0.13,
+        "p50_ms": 0.13,
+        "p95_ms": 0.17,
+        "min_ms": 0.12,
+        "max_ms": 0.19
+      }
+    },
+    {
+      "chunk_size": 500,
+      "top_k": 5,
+      "num_queries": 30,
+      "doc_hit_rate": 1.0,
+      "doc_recall": 1.0,
+      "doc_mrr": 1.0,
+      "fact_hit_rate": 0.9667,
+      "fact_recall": 0.9833,
+      "avg_context_chars": 1617.9,
+      "single_doc_fact_hit_rate": 1.0,
+      "multi_doc_fact_hit_rate": 0.8,
+      "multi_doc_recall": 1.0,
+      "faiss_search_latency": {
+        "count": 30,
+        "mean_ms": 0.13,
+        "p50_ms": 0.13,
+        "p95_ms": 0.17,
+        "min_ms": 0.12,
+        "max_ms": 0.19
+      }
+    }
+  ],
+  "answer_quality_ablation": [
+    {
+      "chunk_size": 300,
+      "top_k": 3,
+      "num_answerable": 30,
+      "num_unanswerable": 6,
+      "answer_fact_hit_rate": 0.8333,
+      "answer_fact_recall": 0.9333,
+      "citation_recall": 1.0,
+      "unanswerable_refusal_rate": 1.0,
+      "avg_faithfulness": 5.0,
+      "avg_completeness": 4.71,
+      "judge_pass_rate": 0.7333,
+      "judge_refusal_pass_rate": 1.0
+    },
+    {
+      "chunk_size": 500,
+      "top_k": 4,
+      "num_answerable": 30,
+      "num_unanswerable": 6,
+      "answer_fact_hit_rate": 0.9,
+      "answer_fact_recall": 0.9611,
+      "citation_recall": 1.0,
+      "unanswerable_refusal_rate": 1.0,
+      "avg_faithfulness": 5.0,
+      "avg_completeness": 4.96,
+      "judge_pass_rate": 0.8,
+      "judge_refusal_pass_rate": 1.0
+    },
+    {
+      "chunk_size": 300,
+      "top_k": 5,
+      "num_answerable": 30,
+      "num_unanswerable": 6,
+      "answer_fact_hit_rate": 0.9333,
+      "answer_fact_recall": 0.9778,
+      "citation_recall": 1.0,
+      "unanswerable_refusal_rate": 1.0,
+      "avg_faithfulness": 5.0,
+      "avg_completeness": 5.0,
+      "judge_pass_rate": 0.8,
+      "judge_refusal_pass_rate": 1.0
+    }
+  ],
+  "per_query_latencies": [
+    {
+      "id": "q01",
+      "category": "single_doc",
+      "query": "Can I take a weekend consulting side job with one of Acme Corp's software vendors?",
+      "timings_ms": {
+        "embed_ms": 806.666,
+        "faiss_search_ms": 1.002,
+        "retrieval_ms": 807.668,
+        "ttft_ms": 8279.183,
+        "llm_ms": 8390.14,
+        "total_ms": 9198.159
+      },
+      "top1_l2_score": 0.5991,
+      "answer_chars": 186,
+      "num_sources": 4
+    },
+    {
+      "id": "q02",
+      "category": "single_doc",
+      "query": "What phone number can employees call to report an ethics violation anonymously?",
+      "timings_ms": {
+        "embed_ms": 506.409,
+        "faiss_search_ms": 0.404,
+        "retrieval_ms": 506.813,
+        "ttft_ms": 1809.319,
+        "llm_ms": 1952.052,
+        "total_ms": 2459.055
+      },
+      "top1_l2_score": 0.4648,
+      "answer_chars": 96,
+      "num_sources": 4
+    },
+    {
+      "id": "q03",
+      "category": "single_doc",
+      "query": "How many business days after my final working day do I have to return my company laptop?",
+      "timings_ms": {
+        "embed_ms": 720.324,
+        "faiss_search_ms": 0.757,
+        "retrieval_ms": 721.081,
+        "ttft_ms": 789.326,
+        "llm_ms": 792.757,
+        "total_ms": 1514.151
+      },
+      "top1_l2_score": 0.4452,
+      "answer_chars": 84,
+      "num_sources": 4
+    },
+    {
+      "id": "q04",
+      "category": "single_doc",
+      "query": "How do remote workers ship back company hardware when leaving, and what happens if they fail to return it?",
+      "timings_ms": {
+        "embed_ms": 469.764,
+        "faiss_search_ms": 0.61,
+        "retrieval_ms": 470.374,
+        "ttft_ms": 32412.065,
+        "llm_ms": 32647.298,
+        "total_ms": 33117.922
+      },
+      "top1_l2_score": 0.4474,
+      "answer_chars": 492,
+      "num_sources": 4
+    },
+    {
+      "id": "q05",
+      "category": "single_doc",
+      "query": "What are the minimum length requirements for corporate passwords, and how often must they be updated?",
+      "timings_ms": {
+        "embed_ms": 499.193,
+        "faiss_search_ms": 0.402,
+        "retrieval_ms": 499.595,
+        "ttft_ms": 601.504,
+        "llm_ms": 710.79,
+        "total_ms": 1210.575
+      },
+      "top1_l2_score": 0.4868,
+      "answer_chars": 95,
+      "num_sources": 4
+    },
+    {
+      "id": "q06",
+      "category": "single_doc",
+      "query": "Which multi-factor authentication app is standard for corporate access, and is SMS MFA allowed?",
+      "timings_ms": {
+        "embed_ms": 454.471,
+        "faiss_search_ms": 1.081,
+        "retrieval_ms": 455.552,
+        "ttft_ms": 23671.288,
+        "llm_ms": 23721.622,
+        "total_ms": 24177.81
+      },
+      "top1_l2_score": 0.496,
+      "answer_chars": 87,
+      "num_sources": 4
+    },
+    {
+      "id": "q07",
+      "category": "single_doc",
+      "query": "After how many minutes of inactivity does a laptop lock, and how long is the lockout after 5 wrong password attempts?",
+      "timings_ms": {
+        "embed_ms": 857.382,
+        "faiss_search_ms": 0.412,
+        "retrieval_ms": 857.794,
+        "ttft_ms": 801.784,
+        "llm_ms": 931.73,
+        "total_ms": 1789.701
+      },
+      "top1_l2_score": 0.5735,
+      "answer_chars": 179,
+      "num_sources": 4
+    },
+    {
+      "id": "q08",
+      "category": "single_doc",
+      "query": "What is the dollar limit for the home office setup stipend, and which portal is used to submit claims?",
+      "timings_ms": {
+        "embed_ms": 484.284,
+        "faiss_search_ms": 0.448,
+        "retrieval_ms": 484.732,
+        "ttft_ms": 631.458,
+        "llm_ms": 728.671,
+        "total_ms": 1213.594
+      },
+      "top1_l2_score": 0.5111,
+      "answer_chars": 126,
+      "num_sources": 4
+    },
+    {
+      "id": "q09",
+      "category": "single_doc",
+      "query": "Can I reimburse a standing desk, external monitors, and my monthly home internet bill under the office stipend?",
+      "timings_ms": {
+        "embed_ms": 783.048,
+        "faiss_search_ms": 0.25,
+        "retrieval_ms": 783.298,
+        "ttft_ms": 552.497,
+        "llm_ms": 703.195,
+        "total_ms": 1486.606
+      },
+      "top1_l2_score": 0.4434,
+      "answer_chars": 243,
+      "num_sources": 4
+    },
+    {
+      "id": "q10",
+      "category": "single_doc",
+      "query": "Within how many days of purchase must home office stipend reimbursement claims be filed?",
+      "timings_ms": {
+        "embed_ms": 452.247,
+        "faiss_search_ms": 0.233,
+        "retrieval_ms": 452.48,
+        "ttft_ms": 550.177,
+        "llm_ms": 615.123,
+        "total_ms": 1067.717
+      },
+      "top1_l2_score": 0.4715,
+      "answer_chars": 61,
+      "num_sources": 4
+    },
+    {
+      "id": "q11",
+      "category": "single_doc",
+      "query": "Between which dates does the annual performance evaluation occur, and what are its three phases?",
+      "timings_ms": {
+        "embed_ms": 497.852,
+        "faiss_search_ms": 0.395,
+        "retrieval_ms": 498.247,
+        "ttft_ms": 745.146,
+        "llm_ms": 907.498,
+        "total_ms": 1405.904
+      },
+      "top1_l2_score": 0.5267,
+      "answer_chars": 185,
+      "num_sources": 4
+    },
+    {
+      "id": "q12",
+      "category": "single_doc",
+      "query": "What happens when an employee receives an overall performance rating of 1 or 2?",
+      "timings_ms": {
+        "embed_ms": 484.275,
+        "faiss_search_ms": 0.477,
+        "retrieval_ms": 484.752,
+        "ttft_ms": 748.594,
+        "llm_ms": 946.253,
+        "total_ms": 1431.198
+      },
+      "top1_l2_score": 0.485,
+      "answer_chars": 235,
+      "num_sources": 4
+    },
+    {
+      "id": "q13",
+      "category": "single_doc",
+      "query": "By what date must employees and managers co-author annual OKRs, and how many OKRs are expected?",
+      "timings_ms": {
+        "embed_ms": 478.503,
+        "faiss_search_ms": 0.289,
+        "retrieval_ms": 478.792,
+        "ttft_ms": 738.691,
+        "llm_ms": 827.163,
+        "total_ms": 1306.057
+      },
+      "top1_l2_score": 0.498,
+      "answer_chars": 64,
+      "num_sources": 4
+    },
+    {
+      "id": "q14",
+      "category": "single_doc",
+      "query": "How many paid vacation days do full-time salaried staff earn per year, and what is the accrual rate for hourly employees?",
+      "timings_ms": {
+        "embed_ms": 459.155,
+        "faiss_search_ms": 0.471,
+        "retrieval_ms": 459.626,
+        "ttft_ms": 578.91,
+        "llm_ms": 722.804,
+        "total_ms": 1182.618
+      },
+      "top1_l2_score": 0.5194,
+      "answer_chars": 163,
+      "num_sources": 4
+    },
+    {
+      "id": "q15",
+      "category": "single_doc",
+      "query": "How much unused PTO can roll over into the next calendar year, and what happens to excess hours on December 31?",
+      "timings_ms": {
+        "embed_ms": 472.007,
+        "faiss_search_ms": 0.382,
+        "retrieval_ms": 472.389,
+        "ttft_ms": 650.311,
+        "llm_ms": 836.716,
+        "total_ms": 1309.251
+      },
+      "top1_l2_score": 0.4645,
+      "answer_chars": 216,
+      "num_sources": 4
+    },
+    {
+      "id": "q16",
+      "category": "single_doc",
+      "query": "How much advance notice is needed for 3 or more consecutive PTO days, and when does sick leave require a doctor's note?",
+      "timings_ms": {
+        "embed_ms": 423.707,
+        "faiss_search_ms": 0.397,
+        "retrieval_ms": 424.104,
+        "ttft_ms": 775.398,
+        "llm_ms": 915.572,
+        "total_ms": 1339.847
+      },
+      "top1_l2_score": 0.5038,
+      "answer_chars": 187,
+      "num_sources": 4
+    },
+    {
+      "id": "q17",
+      "category": "single_doc",
+      "query": "What are the referral bonus payouts for standard roles, senior engineers, and executive positions?",
+      "timings_ms": {
+        "embed_ms": 765.802,
+        "faiss_search_ms": 0.304,
+        "retrieval_ms": 766.106,
+        "ttft_ms": 7693.37,
+        "llm_ms": 7847.155,
+        "total_ms": 8613.399
+      },
+      "top1_l2_score": 0.5418,
+      "answer_chars": 224,
+      "num_sources": 4
+    },
+    {
+      "id": "q18",
+      "category": "single_doc",
+      "query": "When are the two installments of an employee referral bonus paid?",
+      "timings_ms": {
+        "embed_ms": 544.878,
+        "faiss_search_ms": 0.381,
+        "retrieval_ms": 545.259,
+        "ttft_ms": 579.477,
+        "llm_ms": 842.02,
+        "total_ms": 1387.48
+      },
+      "top1_l2_score": 0.4153,
+      "answer_chars": 245,
+      "num_sources": 4
+    },
+    {
+      "id": "q19",
+      "category": "single_doc",
+      "query": "Which employees are excluded from receiving referral bonuses?",
+      "timings_ms": {
+        "embed_ms": 437.964,
+        "faiss_search_ms": 0.34,
+        "retrieval_ms": 438.304,
+        "ttft_ms": 582.09,
+        "llm_ms": 826.398,
+        "total_ms": 1264.839
+      },
+      "top1_l2_score": 0.491,
+      "answer_chars": 218,
+      "num_sources": 4
+    },
+    {
+      "id": "q20",
+      "category": "single_doc",
+      "query": "How many months of continuous employment are required before applying for remote work, and whose approval is needed?",
+      "timings_ms": {
+        "embed_ms": 429.143,
+        "faiss_search_ms": 0.246,
+        "retrieval_ms": 429.389,
+        "ttft_ms": 766.21,
+        "llm_ms": 952.033,
+        "total_ms": 1381.548
+      },
+      "top1_l2_score": 0.5182,
+      "answer_chars": 201,
+      "num_sources": 4
+    },
+    {
+      "id": "q21",
+      "category": "single_doc",
+      "query": "What are the mandatory core online working hours for remote staff regardless of timezone?",
+      "timings_ms": {
+        "embed_ms": 468.064,
+        "faiss_search_ms": 0.666,
+        "retrieval_ms": 468.73,
+        "ttft_ms": 563.644,
+        "llm_ms": 700.28,
+        "total_ms": 1169.329
+      },
+      "top1_l2_score": 0.5694,
+      "answer_chars": 110,
+      "num_sources": 4
+    },
+    {
+      "id": "q22",
+      "category": "single_doc",
+      "query": "Above what estimated trip cost is VP pre-authorization required, and when is business class airfare permitted?",
+      "timings_ms": {
+        "embed_ms": 449.749,
+        "faiss_search_ms": 0.724,
+        "retrieval_ms": 450.473,
+        "ttft_ms": 2452.776,
+        "llm_ms": 2606.165,
+        "total_ms": 3056.914
+      },
+      "top1_l2_score": 0.5902,
+      "answer_chars": 205,
+      "num_sources": 4
+    },
+    {
+      "id": "q23",
+      "category": "single_doc",
+      "query": "What are the nightly hotel caps for standard vs tier-1 cities, and what is the daily meal per diem?",
+      "timings_ms": {
+        "embed_ms": 495.953,
+        "faiss_search_ms": 0.217,
+        "retrieval_ms": 496.17,
+        "ttft_ms": 817.721,
+        "llm_ms": 924.653,
+        "total_ms": 1420.93
+      },
+      "top1_l2_score": 0.4698,
+      "answer_chars": 156,
+      "num_sources": 4
+    },
+    {
+      "id": "q24",
+      "category": "single_doc",
+      "query": "What is the mileage reimbursement rate when using a personal vehicle for business travel?",
+      "timings_ms": {
+        "embed_ms": 444.341,
+        "faiss_search_ms": 0.361,
+        "retrieval_ms": 444.702,
+        "ttft_ms": 774.86,
+        "llm_ms": 876.664,
+        "total_ms": 1321.483
+      },
+      "top1_l2_score": 0.458,
+      "answer_chars": 98,
+      "num_sources": 4
+    },
+    {
+      "id": "q25",
+      "category": "single_doc",
+      "query": "What is the monthly wellness allowance, by what day must receipts be submitted, and are dietary supplements or massages covered?",
+      "timings_ms": {
+        "embed_ms": 447.272,
+        "faiss_search_ms": 0.666,
+        "retrieval_ms": 447.938,
+        "ttft_ms": 32535.866,
+        "llm_ms": 32668.781,
+        "total_ms": 33117.014
+      },
+      "top1_l2_score": 0.4445,
+      "answer_chars": 210,
+      "num_sources": 4
+    },
+    {
+      "id": "q26",
+      "category": "multi_doc",
+      "query": "I am a remote employee setting up my home workspace\u2014what network rule applies to data access, and what is the stipend limit for buying monitors?",
+      "timings_ms": {
+        "embed_ms": 492.368,
+        "faiss_search_ms": 0.516,
+        "retrieval_ms": 492.884,
+        "ttft_ms": 648.089,
+        "llm_ms": 874.26,
+        "total_ms": 1367.387
+      },
+      "top1_l2_score": 0.5175,
+      "answer_chars": 254,
+      "num_sources": 4
+    },
+    {
+      "id": "q27",
+      "category": "multi_doc",
+      "query": "Can employees store confidential customer records on local laptop drives, and within how many business days must a laptop be returned upon resignation?",
+      "timings_ms": {
+        "embed_ms": 474.372,
+        "faiss_search_ms": 0.353,
+        "retrieval_ms": 474.725,
+        "ttft_ms": 743.884,
+        "llm_ms": 851.785,
+        "total_ms": 1326.656
+      },
+      "top1_l2_score": 0.5397,
+      "answer_chars": 253,
+      "num_sources": 4
+    },
+    {
+      "id": "q28",
+      "category": "multi_doc",
+      "query": "What submission deadline applies to monthly wellness receipts compared to home office stipend reimbursement claims?",
+      "timings_ms": {
+        "embed_ms": 434.212,
+        "faiss_search_ms": 0.658,
+        "retrieval_ms": 434.87,
+        "ttft_ms": 851.954,
+        "llm_ms": 1034.067,
+        "total_ms": 1469.146
+      },
+      "top1_l2_score": 0.5102,
+      "answer_chars": 257,
+      "num_sources": 4
+    },
+    {
+      "id": "q29",
+      "category": "multi_doc",
+      "query": "On a 9-hour international business trip to London, what is the hotel cap and who approves business class, plus how long does my laptop lock after 5 wrong passwords?",
+      "timings_ms": {
+        "embed_ms": 421.039,
+        "faiss_search_ms": 1.01,
+        "retrieval_ms": 422.049,
+        "ttft_ms": 2314.805,
+        "llm_ms": 2538.077,
+        "total_ms": 2960.571
+      },
+      "top1_l2_score": 0.5765,
+      "answer_chars": 327,
+      "num_sources": 4
+    },
+    {
+      "id": "q30",
+      "category": "multi_doc",
+      "query": "If a referred hire leaves before finishing their 6-month probation, is the second bonus installment paid, and how soon must they ship back company equipment?",
+      "timings_ms": {
+        "embed_ms": 500.523,
+        "faiss_search_ms": 0.671,
+        "retrieval_ms": 501.194,
+        "ttft_ms": 32006.188,
+        "llm_ms": 32243.177,
+        "total_ms": 32744.651
+      },
+      "top1_l2_score": 0.4749,
+      "answer_chars": 395,
+      "num_sources": 4
+    },
+    {
+      "id": "q31",
+      "category": "unanswerable",
+      "query": "How many weeks of paid parental leave does Acme Corp provide for new parents?",
+      "timings_ms": {
+        "embed_ms": 502.057,
+        "faiss_search_ms": 0.69,
+        "retrieval_ms": 502.747,
+        "ttft_ms": 937.304,
+        "llm_ms": 993.127,
+        "total_ms": 1496.179
+      },
+      "top1_l2_score": 0.5094,
+      "answer_chars": 45,
+      "num_sources": 4
+    },
+    {
+      "id": "q32",
+      "category": "unanswerable",
+      "query": "What is the 401(k) employer matching percentage at Acme Corp?",
+      "timings_ms": {
+        "embed_ms": 447.457,
+        "faiss_search_ms": 0.212,
+        "retrieval_ms": 447.669,
+        "ttft_ms": 702.526,
+        "llm_ms": 754.851,
+        "total_ms": 1202.628
+      },
+      "top1_l2_score": 0.6393,
+      "answer_chars": 45,
+      "num_sources": 4
+    },
+    {
+      "id": "q33",
+      "category": "unanswerable",
+      "query": "Does Acme Corp offer an annual tuition reimbursement budget for graduate degrees?",
+      "timings_ms": {
+        "embed_ms": 438.162,
+        "faiss_search_ms": 0.669,
+        "retrieval_ms": 438.831,
+        "ttft_ms": 697.944,
+        "llm_ms": 750.931,
+        "total_ms": 1190.034
+      },
+      "top1_l2_score": 0.5338,
+      "answer_chars": 45,
+      "num_sources": 4
+    },
+    {
+      "id": "q34",
+      "category": "unanswerable",
+      "query": "What is the stock option vesting schedule for senior engineers hired at Acme Corp?",
+      "timings_ms": {
+        "embed_ms": 473.493,
+        "faiss_search_ms": 0.991,
+        "retrieval_ms": 474.484,
+        "ttft_ms": 569.061,
+        "llm_ms": 616.156,
+        "total_ms": 1091.063
+      },
+      "top1_l2_score": 0.6452,
+      "answer_chars": 45,
+      "num_sources": 4
+    },
+    {
+      "id": "q35",
+      "category": "unanswerable",
+      "query": "How many days of paid bereavement leave are granted following the loss of an immediate family member?",
+      "timings_ms": {
+        "embed_ms": 451.287,
+        "faiss_search_ms": 0.722,
+        "retrieval_ms": 452.009,
+        "ttft_ms": 352.62,
+        "llm_ms": 430.65,
+        "total_ms": 882.981
+      },
+      "top1_l2_score": 0.6199,
+      "answer_chars": 45,
+      "num_sources": 4
+    },
+    {
+      "id": "q36",
+      "category": "unanswerable",
+      "query": "What are the dental cleaning and vision exam coverage limits under Acme Corp's health insurance?",
+      "timings_ms": {
+        "embed_ms": 1208.147,
+        "faiss_search_ms": 1.041,
+        "retrieval_ms": 1209.188,
+        "ttft_ms": 423.931,
+        "llm_ms": 498.725,
+        "total_ms": 1708.373
+      },
+      "top1_l2_score": 0.5909,
+      "answer_chars": 45,
+      "num_sources": 4
+    }
+  ]
+}

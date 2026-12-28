@@ -1,0 +1,343 @@
+[
+  {
+    "id": "q01",
+    "category": "single_doc",
+    "query": "Can I take a weekend consulting side job with one of Acme Corp's software vendors?",
+    "expected_sources": ["sample_code_of_conduct.txt"],
+    "required_facts": [
+      ["side employment", "conflicts of interest"],
+      ["competitors", "vendors"]
+    ]
+  },
+  {
+    "id": "q02",
+    "category": "single_doc",
+    "query": "What phone number can employees call to report an ethics violation anonymously?",
+    "expected_sources": ["sample_code_of_conduct.txt"],
+    "required_facts": [
+      ["1-800-555-0199"]
+    ]
+  },
+  {
+    "id": "q03",
+    "category": "single_doc",
+    "query": "How many business days after my final working day do I have to return my company laptop?",
+    "expected_sources": ["sample_equipment_return.txt"],
+    "required_facts": [
+      ["5 business days"]
+    ]
+  },
+  {
+    "id": "q04",
+    "category": "single_doc",
+    "query": "How do remote workers ship back company hardware when leaving, and what happens if they fail to return it?",
+    "expected_sources": ["sample_equipment_return.txt"],
+    "required_facts": [
+      ["pre-paid shipping", "fedex"],
+      ["payroll", "replacement value", "collections"]
+    ]
+  },
+  {
+    "id": "q05",
+    "category": "single_doc",
+    "query": "What are the minimum length requirements for corporate passwords, and how often must they be updated?",
+    "expected_sources": ["sample_it_security.txt"],
+    "required_facts": [
+      ["14 characters"],
+      ["90 days"]
+    ]
+  },
+  {
+    "id": "q06",
+    "category": "single_doc",
+    "query": "Which multi-factor authentication app is standard for corporate access, and is SMS MFA allowed?",
+    "expected_sources": ["sample_it_security.txt"],
+    "required_facts": [
+      ["okta verify"],
+      ["sms"]
+    ]
+  },
+  {
+    "id": "q07",
+    "category": "single_doc",
+    "query": "After how many minutes of inactivity does a laptop lock, and how long is the lockout after 5 wrong password attempts?",
+    "expected_sources": ["sample_it_security.txt"],
+    "required_facts": [
+      ["5 minutes"],
+      ["15 minutes"]
+    ]
+  },
+  {
+    "id": "q08",
+    "category": "single_doc",
+    "query": "What is the dollar limit for the home office setup stipend, and which portal is used to submit claims?",
+    "expected_sources": ["sample_office_stipend.txt"],
+    "required_facts": [
+      ["$500"],
+      ["expensify"]
+    ]
+  },
+  {
+    "id": "q09",
+    "category": "single_doc",
+    "query": "Can I reimburse a standing desk, external monitors, and my monthly home internet bill under the office stipend?",
+    "expected_sources": ["sample_office_stipend.txt"],
+    "required_facts": [
+      ["standing desks", "external monitors"],
+      ["home internet"]
+    ]
+  },
+  {
+    "id": "q10",
+    "category": "single_doc",
+    "query": "Within how many days of purchase must home office stipend reimbursement claims be filed?",
+    "expected_sources": ["sample_office_stipend.txt"],
+    "required_facts": [
+      ["45 days"]
+    ]
+  },
+  {
+    "id": "q11",
+    "category": "single_doc",
+    "query": "Between which dates does the annual performance evaluation occur, and what are its three phases?",
+    "expected_sources": ["sample_perf_eval.txt"],
+    "required_facts": [
+      ["november 1", "december 15"],
+      ["self-evaluation", "manager evaluation", "1-on-1"]
+    ]
+  },
+  {
+    "id": "q12",
+    "category": "single_doc",
+    "query": "What happens when an employee receives an overall performance rating of 1 or 2?",
+    "expected_sources": ["sample_perf_eval.txt"],
+    "required_facts": [
+      ["60-day"],
+      ["performance improvement plan"]
+    ]
+  },
+  {
+    "id": "q13",
+    "category": "single_doc",
+    "query": "By what date must employees and managers co-author annual OKRs, and how many OKRs are expected?",
+    "expected_sources": ["sample_perf_eval.txt"],
+    "required_facts": [
+      ["january 31"],
+      ["3 to 5 okrs"]
+    ]
+  },
+  {
+    "id": "q14",
+    "category": "single_doc",
+    "query": "How many paid vacation days do full-time salaried staff earn per year, and what is the accrual rate for hourly employees?",
+    "expected_sources": ["sample_pto_vacation.txt"],
+    "required_facts": [
+      ["20 days", "160 hours"],
+      ["1.5 hours", "30 hours"]
+    ]
+  },
+  {
+    "id": "q15",
+    "category": "single_doc",
+    "query": "How much unused PTO can roll over into the next calendar year, and what happens to excess hours on December 31?",
+    "expected_sources": ["sample_pto_vacation.txt"],
+    "required_facts": [
+      ["5 days", "40 hours"],
+      ["forfeited", "use-it-or-lose-it"]
+    ]
+  },
+  {
+    "id": "q16",
+    "category": "single_doc",
+    "query": "How much advance notice is needed for 3 or more consecutive PTO days, and when does sick leave require a doctor's note?",
+    "expected_sources": ["sample_pto_vacation.txt"],
+    "required_facts": [
+      ["2 weeks"],
+      ["exceeding 3 consecutive days"]
+    ]
+  },
+  {
+    "id": "q17",
+    "category": "single_doc",
+    "query": "What are the referral bonus payouts for standard roles, senior engineers, and executive positions?",
+    "expected_sources": ["sample_referral.txt"],
+    "required_facts": [
+      ["$1,000"],
+      ["$2,500"],
+      ["$5,000"]
+    ]
+  },
+  {
+    "id": "q18",
+    "category": "single_doc",
+    "query": "When are the two installments of an employee referral bonus paid?",
+    "expected_sources": ["sample_referral.txt"],
+    "required_facts": [
+      ["first regular monthly payroll"],
+      ["6-month probationary"]
+    ]
+  },
+  {
+    "id": "q19",
+    "category": "single_doc",
+    "query": "Which employees are excluded from receiving referral bonuses?",
+    "expected_sources": ["sample_referral.txt"],
+    "required_facts": [
+      ["hr and recruiting"],
+      ["hiring managers"]
+    ]
+  },
+  {
+    "id": "q20",
+    "category": "single_doc",
+    "query": "How many months of continuous employment are required before applying for remote work, and whose approval is needed?",
+    "expected_sources": ["sample_remote_work.txt"],
+    "required_facts": [
+      ["3 months"],
+      ["department manager and hr"]
+    ]
+  },
+  {
+    "id": "q21",
+    "category": "single_doc",
+    "query": "What are the mandatory core online working hours for remote staff regardless of timezone?",
+    "expected_sources": ["sample_remote_work.txt"],
+    "required_facts": [
+      ["10:00 am to 3:00 pm est"]
+    ]
+  },
+  {
+    "id": "q22",
+    "category": "single_doc",
+    "query": "Above what estimated trip cost is VP pre-authorization required, and when is business class airfare permitted?",
+    "expected_sources": ["sample_travel_expense.txt"],
+    "required_facts": [
+      ["$1,000"],
+      ["exceeding 8 hours", "cfo approval"]
+    ]
+  },
+  {
+    "id": "q23",
+    "category": "single_doc",
+    "query": "What are the nightly hotel caps for standard vs tier-1 cities, and what is the daily meal per diem?",
+    "expected_sources": ["sample_travel_expense.txt"],
+    "required_facts": [
+      ["$200"],
+      ["$300"],
+      ["$75 per day"]
+    ]
+  },
+  {
+    "id": "q24",
+    "category": "single_doc",
+    "query": "What is the mileage reimbursement rate when using a personal vehicle for business travel?",
+    "expected_sources": ["sample_travel_expense.txt"],
+    "required_facts": [
+      ["$0.67 per mile"]
+    ]
+  },
+  {
+    "id": "q25",
+    "category": "single_doc",
+    "query": "What is the monthly wellness allowance, by what day must receipts be submitted, and are dietary supplements or massages covered?",
+    "expected_sources": ["sample_wellness.txt"],
+    "required_facts": [
+      ["$75"],
+      ["25th day"],
+      ["supplements", "massages"]
+    ]
+  },
+  {
+    "id": "q26",
+    "category": "multi_doc",
+    "query": "I am a remote employee setting up my home workspace—what network rule applies to data access, and what is the stipend limit for buying monitors?",
+    "expected_sources": ["sample_remote_work.txt", "sample_office_stipend.txt"],
+    "required_facts": [
+      ["corporate vpn"],
+      ["$500"]
+    ]
+  },
+  {
+    "id": "q27",
+    "category": "multi_doc",
+    "query": "Can employees store confidential customer records on local laptop drives, and within how many business days must a laptop be returned upon resignation?",
+    "expected_sources": ["sample_it_security.txt", "sample_equipment_return.txt"],
+    "required_facts": [
+      ["cloud vaults"],
+      ["5 business days"]
+    ]
+  },
+  {
+    "id": "q28",
+    "category": "multi_doc",
+    "query": "What submission deadline applies to monthly wellness receipts compared to home office stipend reimbursement claims?",
+    "expected_sources": ["sample_wellness.txt", "sample_office_stipend.txt"],
+    "required_facts": [
+      ["25th day"],
+      ["45 days"]
+    ]
+  },
+  {
+    "id": "q29",
+    "category": "multi_doc",
+    "query": "On a 9-hour international business trip to London, what is the hotel cap and who approves business class, plus how long does my laptop lock after 5 wrong passwords?",
+    "expected_sources": ["sample_travel_expense.txt", "sample_it_security.txt"],
+    "required_facts": [
+      ["$300"],
+      ["cfo approval"],
+      ["15 minutes"]
+    ]
+  },
+  {
+    "id": "q30",
+    "category": "multi_doc",
+    "query": "If a referred hire leaves before finishing their 6-month probation, is the second bonus installment paid, and how soon must they ship back company equipment?",
+    "expected_sources": ["sample_referral.txt", "sample_equipment_return.txt"],
+    "required_facts": [
+      ["6-month probationary"],
+      ["5 business days"]
+    ]
+  },
+  {
+    "id": "q31",
+    "category": "unanswerable",
+    "query": "How many weeks of paid parental leave does Acme Corp provide for new parents?",
+    "expected_sources": [],
+    "required_facts": []
+  },
+  {
+    "id": "q32",
+    "category": "unanswerable",
+    "query": "What is the 401(k) employer matching percentage at Acme Corp?",
+    "expected_sources": [],
+    "required_facts": []
+  },
+  {
+    "id": "q33",
+    "category": "unanswerable",
+    "query": "Does Acme Corp offer an annual tuition reimbursement budget for graduate degrees?",
+    "expected_sources": [],
+    "required_facts": []
+  },
+  {
+    "id": "q34",
+    "category": "unanswerable",
+    "query": "What is the stock option vesting schedule for senior engineers hired at Acme Corp?",
+    "expected_sources": [],
+    "required_facts": []
+  },
+  {
+    "id": "q35",
+    "category": "unanswerable",
+    "query": "How many days of paid bereavement leave are granted following the loss of an immediate family member?",
+    "expected_sources": [],
+    "required_facts": []
+  },
+  {
+    "id": "q36",
+    "category": "unanswerable",
+    "query": "What are the dental cleaning and vision exam coverage limits under Acme Corp's health insurance?",
+    "expected_sources": [],
+    "required_facts": []
+  }
+]
