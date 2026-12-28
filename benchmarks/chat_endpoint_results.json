@@ -1,0 +1,22 @@
+{
+  "num_queries": 6,
+  "pace_ms": 7500,
+  "legacy_before": {
+    "count": 6,
+    "mean_ms": 3317.12,
+    "p50_ms": 2448.14,
+    "p95_ms": 6018.14,
+    "min_ms": 2101.65,
+    "max_ms": 6691.21
+  },
+  "optimized_after": {
+    "count": 6,
+    "mean_ms": 1690.45,
+    "p50_ms": 1635.64,
+    "p95_ms": 2420.19,
+    "min_ms": 1237.12,
+    "max_ms": 2667.13
+  },
+  "p50_latency_reduction_pct": 33.2,
+  "p95_latency_reduction_pct": 59.8
+}

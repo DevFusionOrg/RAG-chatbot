@@ -1,671 +1,128 @@
-# 🤖 RAG Chatbot — AI Customer Support & Lead Intelligence
+# RAG Chatbot — AI Customer Support & Lead Intelligence
 
-> **Summer Internship Project at INFOTECHMON PVT. LTD.**
+> **Summer Internship Project at INFOTECHMON PVT. LTD.** · **[Live Demo](https://rag-chatbot-three-pi.vercel.app/)**
 
-A full-stack **Retrieval-Augmented Generation (RAG) chatbot** built to provide intelligent, document-grounded customer support while also supporting **intent classification, automated lead capture, lead scoring, conversation memory, feedback analysis, and administrative analytics**.
-
-The application combines a **React + TypeScript frontend**, **FastAPI backend**, **FAISS vector search**, **MongoDB Atlas**, and configurable **Google Gemini / OpenAI models**.
+Full-stack **Retrieval-Augmented Generation (RAG)** customer support platform built with **FastAPI**, **React + TypeScript**, **FAISS**, **MongoDB Atlas**, and **Google Gemini** (with OpenAI fallback). Beyond document-grounded Q&A with source citations, the system performs **automated intent classification, entity extraction, lead scoring (0–100), and admin analytics**, and includes a **reproducible latency & retrieval evaluation suite**.
 
 ---
 
-## 🚀 Live Demo
-
-> [Click here to View.](https://rag-chatbot-three-pi.vercel.app/)
-
----
-
-## 📌 Project Overview
-
-Traditional chatbots rely primarily on an LLM's pre-trained knowledge, which can result in outdated, generic, or unsupported answers.
-
-This project implements a **Retrieval-Augmented Generation (RAG)** architecture where the chatbot retrieves relevant information from an organization's knowledge base before generating a response.
-
-The system also extends beyond basic question answering by providing:
-
-- 📚 Document-based knowledge retrieval
-- 🧠 Conversational memory
-- 🎯 Intent classification
-- 👤 Automated lead extraction
-- 📊 Lead scoring
-- 🔐 Authentication and role-based access
-- 📈 Admin analytics
-- 👍 User feedback tracking
-- 📄 Multi-format document ingestion
-
----
-
-# ✨ Key Features
-
-## 📚 RAG-Based Question Answering
-
-- Retrieves relevant information from uploaded organizational documents.
-- Uses **FAISS vector similarity search**.
-- Provides retrieved source information along with generated answers.
-- Uses configurable **Gemini / OpenAI LLMs**.
-- Helps reduce hallucination by grounding responses in the organization's knowledge base.
-
----
-
-## 📄 Multi-Format Document Ingestion
-
-Administrators can upload:
-
-- PDF
-- DOCX
-- TXT
-
-The ingestion pipeline:
+## Architecture
 
 ```text
-Document Upload
-      ↓
-Text Extraction
-      ↓
-Document Chunking
-      ↓
-Embedding Generation
-      ↓
-FAISS Vector Index
-      ↓
-Ready for Retrieval
+React + TypeScript (Chat / Admin)
+        │  REST + HTTP-only JWT Cookies
+        ▼
+FastAPI Backend (/api/chat, /api/documents, /api/analytics, /api/auth)
+   ├──► Sync Critical Path: Query Embedding ─► Cached FAISS ─► LLM Answer + Citations ─► MongoDB
+   └──► Async BackgroundTasks: LLM Intent Classification ─► Lead Extraction & Scoring (0–100)
 ```
 
-Current chunking configuration:
+## Key Engineering Highlights
 
-```text
-Chunk Size    : 500 characters
-Chunk Overlap : 50 characters
-```
+- **Document-Grounded RAG & Ingestion:** Supports `.pdf`, `.docx`, and `.txt` uploads chunked via `RecursiveCharacterTextSplitter` (`chunk_size=500`, `chunk_overlap=50` default), embedded with `models/gemini-embedding-001`, and indexed in **FAISS** with source-level citations and session memory.
+- **Serving Path Optimization:** Mtime-checked in-memory FAISS & client caching eliminates per-request disk deserialization (`30.6 ms` cold load), and offloading post-response intent/lead processing to FastAPI `BackgroundTasks` cuts `/api/chat` critical-path latency by **33.2% at p50** and **59.8% at p95**.
+- **Automated Lead Intelligence:** Classifies queries (`Support`, `Sales`, `Pricing`, `Complaint`) with keyword fallback, extracts contact entities (`name`, `email`, `company`), and scores leads (`0–100`) for the admin dashboard.
+- **Auth & Admin Console:** `bcrypt` password hashing, HTTP-only JWT cookies, role-based access (`User` / `Admin`), thumbs up/down feedback tracking, and Recharts analytics.
 
 ---
 
-## 🧠 Conversational Memory
+## Quantitative Benchmarks & Ablation
 
-The chatbot maintains session-based conversation history to provide contextual responses to follow-up questions.
+Evaluated with [`benchmarks/run_eval.py`](benchmarks/run_eval.py), [`benchmarks/chat_endpoint_bench.py`](benchmarks/chat_endpoint_bench.py), and [`benchmarks/faiss_scaling.py`](benchmarks/faiss_scaling.py) over **36 curated policy queries** (`25` single-doc + `5` multi-doc + `6` out-of-corpus unanswerable queries in [`benchmarks/test_queries.json`](benchmarks/test_queries.json)).
 
-Example:
+### 1. Stage Latency Breakdown (`top_k=4`, `chunk_size=500`, Paced + Streaming TTFT)
 
-```text
-User: What services do you provide?
+| Pipeline Stage | p50 (ms) | p95 (ms) | Mean (ms) | Share of E2E (p50) |
+|---|---:|---:|---:|---:|
+| Query Embedding (`gemini-embedding-001`) | 473.93 | 819.35 | 532.65 | 33.9% |
+| FAISS Vector Search (Local CPU, 31 chunks) | 0.46 | 1.02 | 0.54 | 0.0% |
+| **Retrieval Subtotal (Embed + FAISS)** | **474.60** | **820.20** | **533.19** | **34.0%** |
+| LLM Time-to-First-Token (`TTFT`) | 746.87 | 32107.66 | 4481.94 | 53.5% |
+| LLM Generation Total (`gemini-3.1-flash-lite`) | 875.46 | 32344.21 | 4616.09 | 62.7% |
+| **End-to-End RAG Pipeline** | **1396.69** | **32837.74** | **5149.52** | **100.0%** |
 
-Bot: We provide AI and software development services...
+- **Bottleneck insight:** Local FAISS search takes `0.46 ms` at p50; **99.9%** of retrieval time is the remote embedding RPC, while `TTFT` makes up **85.3%** of median LLM generation (`~129 ms` decode after first token; Free-Tier API queueing drives the `32.1 s` p95 tail).
 
-User: Which one is suitable for startups?
+### 2. HTTP `/api/chat` Optimization (Before vs. After)
 
-Bot: Based on the services we discussed earlier...
-```
+Measured over 6 paced requests on Uvicorn (auth & MongoDB stubbed in-memory to isolate RAG + intent latency):
+
+| `/api/chat` Variant | p50 (ms) | p95 (ms) | Mean (ms) |
+|---|---:|---:|---:|
+| Before (Cold `FAISS.load_local` + Sync Intent LLM) | 2448.14 | 6018.14 | 3317.12 |
+| **After (Cached FAISS + `BackgroundTasks` Intent)** | **1635.64** | **2420.19** | **1690.45** |
+| **Reduction** | **-33.2%** | **-59.8%** | **-49.0%** |
+
+### 3. Retrieval, Answer Quality & Out-of-Corpus Refusal Ablation
+
+Comparing `chunk_size ∈ {300, 500}` (`overlap=50`) × `top_k ∈ {3, 4, 5}` on evidence retrieval (**Fact Hit@k**), deterministic answer fact coverage (**Answer Fact Hit / Recall**), strict `temperature=0.0` **LLM-as-a-Judge** completeness (`n=24` parsed answerable queries), and abstention on **6 unanswerable queries** (`Refusal Acc`):
+
+| Chunk Size | Top-k | Fact Hit@k (Multi-Doc) | Avg Context (chars) | Answer Fact Hit (Recall) | Judge Completeness (1–5) | Out-of-Corpus Refusal (`6q`) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 300 | 3 | 86.7% (40.0%) | 669 | 83.3% (93.3%) | 4.71 (`22/24` pass) | 100.0% (`6/6`) |
+| 500 | 4 | 96.7% (80.0%) | 1283 | 90.0% (96.1%) | 4.96 (`24/24` pass) | 100.0% (`6/6`) |
+| **300** | **5** | **100.0% (100.0%)** | **1072** | **93.3% (97.8%)** | **5.00 (`24/24` pass)** | **100.0% (`6/6`)** |
+
+- `Doc Hit@k` / `Doc Recall@k` saturated at `100.0%` on the 10-file corpus, whereas **Fact Hit@k** and **Answer Fact Hit** exposed chunk-boundary misses: `300 / k=5` improved `Answer Fact Hit` (`93.3%` vs. `90.0%`) with **16.4% fewer context characters** than `500 / k=4`.
+- **Out-of-corpus L2 separation:** On `500 / k=4`, top-1 FAISS L2 distance was `0.50` p50 (`0.42–0.60`) for in-corpus queries vs. `0.61` p50 (`0.51–0.65`) for unanswerable queries—showing a `0.51–0.60` overlap band that motivates adding a reranker/threshold gate.
+
+### 4. FAISS Index Scaling (`N=10,000` & `N=50,000`, `dim=3072`)
+
+Single-query CPU search latency vs. `Recall@5` against exact `IndexFlatL2` on overlapping clustered 3072-d unit vectors (`1,000` clusters, `200` queries):
+
+| Vectors (N) | Index Type | Parameter | Recall@5 | p50 (ms) | p95 (ms) | Speedup vs. Flat |
+|---:|---|---|---:|---:|---:|---:|
+| 10,000 | `IndexFlatL2` (Exact) | `-` | 100.0% | 17.950 | 21.790 | 1.0x |
+| 10,000 | `IndexIVFFlat` (`nlist=100`) | `nprobe=1` / `4` / `16` | 88.9% / 97.1% / 99.7% | 0.390 / 2.710 / 4.450 | 4.240 / 3.540 / 5.390 | up to 46.0x |
+| 10,000 | `IndexHNSWFlat` (`M=32`) | `efSearch=16` / `64` | 98.7% / 99.7% | 1.350 / 2.360 | 2.540 / 3.050 | 13.3x / 7.6x |
+| 50,000 | `IndexFlatL2` (Exact) | `-` | 100.0% | 88.270 | 125.340 | 1.0x |
+| 50,000 | `IndexIVFFlat` (`nlist=223`) | `nprobe=1` / `4` | 99.9% / 100.0% | 0.810 / 7.140 | 4.510 / 9.400 | 109.0x / 12.4x |
+| 50,000 | `IndexHNSWFlat` (`M=32`) | `efSearch=16` / `64` | 93.9% / 100.0% | 0.860 / 1.930 | 1.850 / 4.040 | 102.6x / 45.7x |
 
 ---
 
-## 🎯 Intelligent Intent Classification
+## Tech Stack
 
-User queries are classified into operational categories:
-
-| Intent | Purpose |
+| Layer | Technologies |
 |---|---|
-| 🛠️ Support | Technical assistance and troubleshooting |
-| 💰 Sales | Product/service interest and demo inquiries |
-| 💳 Pricing | Pricing, plans and billing-related queries |
-| ⚠️ Complaint | Dissatisfaction, issues and complaints |
-
-The system uses LLM-based classification with a keyword-based fallback mechanism.
+| **Backend** | Python, FastAPI, Uvicorn, Pydantic, Python-JOSE (JWT), Passlib (`bcrypt`) |
+| **AI / RAG** | LangChain, FAISS (`faiss-cpu`), Google Gemini (`gemini-3.1-flash-lite`, `gemini-embedding-001`), OpenAI fallback |
+| **Frontend** | React, TypeScript, Vite, React Router, Tailwind CSS, Axios, Recharts |
+| **Data & Deploy** | MongoDB Atlas, local FAISS vector index, Docker, Render (backend), Vercel (frontend) |
 
 ---
 
-## 👤 Automated Lead Capture
-
-Sales and pricing conversations can trigger automated lead processing.
-
-The system attempts to extract:
-
-- Name
-- Email
-- Company / Organization
-
-Lead information is then stored in **MongoDB Atlas**.
-
----
-
-## 📊 Lead Scoring
-
-The system calculates a lead score from **0–100** using conversation signals such as:
-
-- User intent
-- Email availability
-- Company information
-- User name
-- Conversation engagement
-
-Example categorization:
-
-```text
-70–100  → Hot Lead
-30–69   → Warm Lead
-0–29    → Cold Lead
-```
-
----
-
-## 🔐 Authentication & Role-Based Access
-
-The application supports:
-
-- User registration
-- User login
-- Logout
-- JWT-based authentication
-- Password hashing
-- HTTP-only authentication cookies
-- Role-based authorization
-
-Supported roles:
-
-```text
-User
-Admin
-```
-
-Administrative functionality is protected using role-based access control.
-
----
-
-## 🖥️ Admin Operations Console
-
-Administrators can monitor the chatbot through a dedicated dashboard.
-
-The dashboard provides:
-
-- Total conversations
-- Conversation turns
-- Intent distribution
-- User feedback metrics
-- Leads captured
-- Lead scores
-- Lead intent
-- Lead information
-- Lead filtering and sorting
-- Document ingestion
-- Analytics refresh
-
----
-
-## 👍 User Feedback
-
-Users can provide feedback on chatbot responses.
-
-The system tracks:
-
-- Total feedback
-- Positive feedback
-- Negative feedback
-- Feedback statistics
-
-This information is available through the admin analytics dashboard.
-
----
-
-# 🏗️ System Architecture
-
-```text
-                         ┌──────────────────────┐
-                         │       USER           │
-                         └──────────┬───────────┘
-                                    │
-                                    ▼
-                    ┌─────────────────────────────┐
-                    │     React + TypeScript      │
-                    │       Frontend              │
-                    │                             │
-                    │  Login │ Chat │ Admin       │
-                    └──────────────┬──────────────┘
-                                   │
-                                   │ REST API
-                                   ▼
-                    ┌─────────────────────────────┐
-                    │        FastAPI Backend      │
-                    │                             │
-                    │ ┌──────┐ ┌──────┐ ┌──────┐ │
-                    │ │ Auth │ │ Chat │ │ Docs │ │
-                    │ └──────┘ └──┬───┘ └──┬───┘ │
-                    │              │        │     │
-                    │       ┌──────▼────────▼───┐ │
-                    │       │    RAG Engine      │ │
-                    │       └─────────┬─────────┘ │
-                    └─────────────────┼───────────┘
-                                      │
-                 ┌────────────────────┼────────────────────┐
-                 │                    │                    │
-                 ▼                    ▼                    ▼
-        ┌────────────────┐   ┌────────────────┐   ┌────────────────┐
-        │ Gemini /       │   │ FAISS Vector   │   │ MongoDB Atlas  │
-        │ OpenAI         │   │ Database       │   │                │
-        │ LLM            │   │                │   │ Users / Leads  │
-        └────────────────┘   └────────────────┘   │ Chats / Stats  │
-                                                   └────────────────┘
-```
-
----
-
-# 🔄 RAG Pipeline
-
-```text
-┌───────────────────┐
-│   User Question   │
-└─────────┬─────────┘
-          │
-          ▼
-┌───────────────────┐
-│ Intent Detection  │
-└─────────┬─────────┘
-          │
-          ▼
-┌───────────────────┐
-│ Query Embedding   │
-└─────────┬─────────┘
-          │
-          ▼
-┌───────────────────┐
-│ FAISS Similarity  │
-│     Search        │
-└─────────┬─────────┘
-          │
-          ▼
-┌───────────────────┐
-│ Top Relevant      │
-│ Document Chunks   │
-└─────────┬─────────┘
-          │
-          ▼
-┌───────────────────┐
-│ Conversation      │
-│ Context / Memory  │
-└─────────┬─────────┘
-          │
-          ▼
-┌───────────────────┐
-│ Gemini / OpenAI   │
-│      LLM          │
-└─────────┬─────────┘
-          │
-          ▼
-┌───────────────────┐
-│ Grounded Answer   │
-│ + Source Data     │
-└───────────────────┘
-```
-
----
-
-# 📈 Lead Intelligence Pipeline
-
-```text
-                 User Message
-                      │
-                      ▼
-              Intent Classification
-                      │
-          ┌───────────┼───────────┐
-          │           │           │
-       Support      Sales       Pricing
-          │           │           │
-          │           └─────┬─────┘
-          │                 │
-          │                 ▼
-          │          Lead Extraction
-          │                 │
-          │       ┌─────────┼─────────┐
-          │       ▼         ▼         ▼
-          │     Name      Email    Company
-          │       │         │         │
-          │       └─────────┼─────────┘
-          │                 ▼
-          │           Lead Scoring
-          │                 │
-          │                 ▼
-          │          MongoDB Atlas
-          │                 │
-          │                 ▼
-          └──────────► Admin Dashboard
-```
-
----
-
-# 🛠️ Technology Stack
-
-## Frontend
-
-| Technology | Purpose |
-|---|---|
-| React | UI development |
-| TypeScript | Type-safe frontend development |
-| Vite | Frontend build tooling |
-| React Router | Client-side routing |
-| Tailwind CSS | UI styling |
-| Axios | API communication |
-| Recharts | Analytics visualization |
-| Lucide React | UI icons |
-
----
-
-## Backend
-
-| Technology | Purpose |
-|---|---|
-| Python | Backend development |
-| FastAPI | REST API framework |
-| Uvicorn | ASGI server |
-| Pydantic | Data validation |
-| Python-JOSE | JWT handling |
-| Passlib / bcrypt | Password hashing |
-| Python-dotenv | Environment configuration |
-
----
-
-## AI / RAG
-
-| Technology | Purpose |
-|---|---|
-| LangChain | RAG pipeline and document processing |
-| FAISS | Vector similarity search |
-| Google Gemini | LLM / embeddings |
-| OpenAI | LLM / embeddings fallback |
-| Gemini Embeddings | Document/query vectorization |
-
----
-
-## Database
-
-| Technology | Purpose |
-|---|---|
-| MongoDB Atlas | Cloud application database |
-| FAISS | Local vector index |
-
-MongoDB Atlas stores application data such as:
-
-- Users
-- Conversations
-- Leads
-- Feedback
-- Analytics-related information
-
----
-
-## Document Processing
-
-- PyPDF
-- Docx2txt
-- LangChain document loaders
-- Recursive Character Text Splitter
-
----
-
-# 💻 Installation
-
-## Prerequisites
-
-Make sure you have:
-
-- Python 3.10+
-- Node.js
-- npm
-- MongoDB Atlas account
-- Git
-
----
-
-## 1. Clone the Repository
+## Quick Start
 
 ```bash
+# 1. Clone & install backend
 git clone https://github.com/dushyantrajotia/RAG-chatbot.git
 cd RAG-chatbot
-```
-
----
-
-## 2. Create Python Virtual Environment
-
-### Windows
-
-```bash
-python -m venv venv
-venv\Scripts\activate
-```
-
-### Linux / macOS
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
-
----
-
-## 3. Install Backend Dependencies
-
-```bash
+python -m venv venv && venv\Scripts\activate   # Linux/macOS: source venv/bin/activate
 pip install -r requirements.txt
-```
 
----
+# 2. Configure .env (see .env.example)
+# GEMINI_API_KEY, OPENAI_API_KEY (optional fallback), MONGO_URI, JWT_SECRET, JWT_ALGORITHM, FRONTEND_ORIGIN
 
-## 4. Install Frontend Dependencies
-
-```bash
+# 3. Install frontend & run both servers
 npm install
+uvicorn app.main:app --reload   # Backend: http://127.0.0.1:8000/docs
+npm run dev                     # Frontend
 ```
 
----
-
-## 5. Configure Environment Variables
-
-Create the `.env` file and configure:
-
-```text
-GEMINI_API_KEY
-OPENAI_API_KEY
-MONGO_URI
-JWT_SECRET
-JWT_ALGORITHM
-FRONTEND_ORIGIN
-```
-
----
-
-# ▶️ Running the Application
-
-The project consists of a FastAPI backend and React frontend.
-
-## Start Backend
+### Run Benchmarks & Tests
 
 ```bash
-uvicorn app.main:app --reload
+python -m unittest discover -s tests -v     # Offline unit tests
+python -m benchmarks.run_eval               # 36-query latency (TTFT), retrieval, answer-quality & refusal eval
+python -m benchmarks.chat_endpoint_bench    # /api/chat Before-vs-After critical-path comparison
+python -m benchmarks.faiss_scaling          # FAISS Flat vs IVFFlat vs HNSWFlat (10K & 50K)
 ```
 
-Backend:
-
-```text
-http://127.0.0.1:8000
-```
-
-FastAPI documentation:
-
-```text
-http://127.0.0.1:8000/docs
-```
+Raw outputs are saved in [`benchmarks/results.json`](benchmarks/results.json), [`benchmarks/chat_endpoint_results.json`](benchmarks/chat_endpoint_results.json), and [`benchmarks/faiss_scaling_results.json`](benchmarks/faiss_scaling_results.json).
 
 ---
 
-## Start Frontend
+## Authors
 
-Open another terminal:
-
-```bash
-npm run dev
-```
-
-The Vite development server will provide the frontend URL in the terminal.
-
----
-
-# 👨‍💻 Application Workflow
-
-## User Workflow
-
-```text
-Register / Login
-       ↓
-Open Chat
-       ↓
-Ask Question
-       ↓
-Intent Classification
-       ↓
-Retrieve Relevant Knowledge
-       ↓
-Generate AI Response
-       ↓
-Display Answer + Sources
-       ↓
-Collect Feedback
-```
-
----
-
-## Admin Workflow
-
-```text
-Admin Login
-     ↓
-Admin Dashboard
-     ↓
-Upload Knowledge Documents
-     ↓
-Document Processing
-     ↓
-FAISS Index Creation / Update
-     ↓
-Monitor Conversations
-     ↓
-Review Leads
-     ↓
-Analyze Intent & Feedback
-```
-
----
-
-# 🔐 Security
-
-The application implements:
-
-- Password hashing using bcrypt
-- JWT-based authentication
-- HTTP-only authentication cookies
-- Role-based access control
-- Protected API endpoints
-- Admin-only document ingestion
-- Admin-only analytics and lead access
-- Environment-based secret configuration
-
-For production deployment, additional security hardening should be considered:
-
-- HTTPS-only cookies
-- Secure secret management
-- Production CORS configuration
-- API rate limiting
-- Input validation and sanitization
-- Database access controls
-- Monitoring and logging
-
----
-
-# 🔮 Future Enhancements
-
-## RAG Improvements
-
-- Hybrid BM25 + vector retrieval
-- Semantic reranking
-- Metadata filtering
-- Query rewriting
-- Context compression
-- Automated RAG evaluation
-- Retrieval precision/recall benchmarking
-
-## Business Intelligence
-
-- CRM integration
-- Lead conversion tracking
-- Email notifications
-- Sales pipeline management
-- Customer segmentation
-- Advanced lead prioritization
-
-## AI Capabilities
-
-- Multi-agent workflows
-- Tool calling
-- Function-based actions
-- Human-agent escalation
-- Multilingual support
-- Voice-based interaction
-
-## Infrastructure
-
-- Dockerized deployment
-- Cloud-based vector database
-- CI/CD pipeline
-- Centralized logging
-- Application monitoring
-- Scalable backend architecture
-
----
-
-# 📚 Learning Outcomes
-
-This internship project provided practical experience in:
-
-- Retrieval-Augmented Generation
-- Large Language Model integration
-- Vector similarity search
-- FAISS
-- Prompt engineering
-- Document processing
-- Conversational AI
-- FastAPI
-- React + TypeScript
-- REST API development
-- MongoDB Atlas
-- JWT authentication
-- Role-based authorization
-- Intent classification
-- Lead extraction
-- Lead scoring
-- Data visualization
-- Full-stack AI application development
-
----
-
-# 🏢 Internship
-
-## Summer Internship at INFOTECHMON PVT. LTD.
-
-This project was developed as part of my **Summer Internship at INFOTECHMON PVT. LTD.**, focusing on the practical implementation of **Generative AI, Retrieval-Augmented Generation, full-stack development, and AI-powered customer support systems**.
-
----
-
-# 👨‍💻 Author
-
-**Dushyant & Manul Sahu**
-
-B.Tech — Computer Science & Engineering  
-AI / ML & Full-Stack Development
-
-### GitHub
-
-[![GitHub](https://img.shields.io/badge/GitHub-Dushyant%20Rajotia-black?style=for-the-badge&logo=github)](https://github.com/dushyantrajotia)
-[![GitHub](https://img.shields.io/badge/GitHub-Manul%20Sahu-black?style=for-the-badge&logo=github)](https://github.com/manulsahu)
-
----
-
-# 📄 License
-
-This project is developed for educational, internship, and portfolio purposes.
+**Dushyant Rajotia** ([GitHub](https://github.com/dushyantrajotia)) & **Manul Sahu** ([GitHub](https://github.com/manulsahu)) — B.Tech CSE (AI / ML & Full-Stack Development)

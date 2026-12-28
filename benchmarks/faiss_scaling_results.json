@@ -1,0 +1,240 @@
+[
+  {
+    "num_vectors": 10000,
+    "dim": 3072,
+    "k": 5,
+    "index_type": "IndexFlatL2 (Exact)",
+    "param": "-",
+    "build_ms": 30.2,
+    "recall_at_k": 1.0,
+    "latency": {
+      "count": 200,
+      "mean_ms": 17.84,
+      "p50_ms": 17.95,
+      "p95_ms": 21.79,
+      "min_ms": 14.41,
+      "max_ms": 33.04
+    }
+  },
+  {
+    "num_vectors": 10000,
+    "dim": 3072,
+    "k": 5,
+    "index_type": "IndexIVFFlat (nlist=100)",
+    "param": "nprobe=1",
+    "build_ms": 945.7,
+    "recall_at_k": 0.889,
+    "latency": {
+      "count": 200,
+      "mean_ms": 0.93,
+      "p50_ms": 0.39,
+      "p95_ms": 4.24,
+      "min_ms": 0.09,
+      "max_ms": 4.54
+    }
+  },
+  {
+    "num_vectors": 10000,
+    "dim": 3072,
+    "k": 5,
+    "index_type": "IndexIVFFlat (nlist=100)",
+    "param": "nprobe=4",
+    "build_ms": 945.7,
+    "recall_at_k": 0.971,
+    "latency": {
+      "count": 200,
+      "mean_ms": 2.82,
+      "p50_ms": 2.71,
+      "p95_ms": 3.54,
+      "min_ms": 2.36,
+      "max_ms": 4.64
+    }
+  },
+  {
+    "num_vectors": 10000,
+    "dim": 3072,
+    "k": 5,
+    "index_type": "IndexIVFFlat (nlist=100)",
+    "param": "nprobe=16",
+    "build_ms": 945.7,
+    "recall_at_k": 0.997,
+    "latency": {
+      "count": 200,
+      "mean_ms": 4.55,
+      "p50_ms": 4.45,
+      "p95_ms": 5.39,
+      "min_ms": 3.95,
+      "max_ms": 5.97
+    }
+  },
+  {
+    "num_vectors": 10000,
+    "dim": 3072,
+    "k": 5,
+    "index_type": "IndexHNSWFlat (M=32)",
+    "param": "efSearch=16",
+    "build_ms": 14215.8,
+    "recall_at_k": 0.987,
+    "latency": {
+      "count": 200,
+      "mean_ms": 1.5,
+      "p50_ms": 1.35,
+      "p95_ms": 2.54,
+      "min_ms": 0.7,
+      "max_ms": 4.39
+    }
+  },
+  {
+    "num_vectors": 10000,
+    "dim": 3072,
+    "k": 5,
+    "index_type": "IndexHNSWFlat (M=32)",
+    "param": "efSearch=64",
+    "build_ms": 14215.8,
+    "recall_at_k": 0.997,
+    "latency": {
+      "count": 200,
+      "mean_ms": 2.46,
+      "p50_ms": 2.36,
+      "p95_ms": 3.05,
+      "min_ms": 2.01,
+      "max_ms": 6.59
+    }
+  },
+  {
+    "num_vectors": 10000,
+    "dim": 3072,
+    "k": 5,
+    "index_type": "IndexHNSWFlat (M=32)",
+    "param": "efSearch=128",
+    "build_ms": 14215.8,
+    "recall_at_k": 0.998,
+    "latency": {
+      "count": 200,
+      "mean_ms": 3.73,
+      "p50_ms": 3.6,
+      "p95_ms": 4.45,
+      "min_ms": 3.32,
+      "max_ms": 5.49
+    }
+  },
+  {
+    "num_vectors": 50000,
+    "dim": 3072,
+    "k": 5,
+    "index_type": "IndexFlatL2 (Exact)",
+    "param": "-",
+    "build_ms": 240.3,
+    "recall_at_k": 1.0,
+    "latency": {
+      "count": 200,
+      "mean_ms": 93.85,
+      "p50_ms": 88.27,
+      "p95_ms": 125.34,
+      "min_ms": 79.6,
+      "max_ms": 199.67
+    }
+  },
+  {
+    "num_vectors": 50000,
+    "dim": 3072,
+    "k": 5,
+    "index_type": "IndexIVFFlat (nlist=223)",
+    "param": "nprobe=1",
+    "build_ms": 6573.1,
+    "recall_at_k": 0.999,
+    "latency": {
+      "count": 200,
+      "mean_ms": 1.42,
+      "p50_ms": 0.81,
+      "p95_ms": 4.51,
+      "min_ms": 0.34,
+      "max_ms": 6.01
+    }
+  },
+  {
+    "num_vectors": 50000,
+    "dim": 3072,
+    "k": 5,
+    "index_type": "IndexIVFFlat (nlist=223)",
+    "param": "nprobe=4",
+    "build_ms": 6573.1,
+    "recall_at_k": 1.0,
+    "latency": {
+      "count": 200,
+      "mean_ms": 7.3,
+      "p50_ms": 7.14,
+      "p95_ms": 9.4,
+      "min_ms": 4.61,
+      "max_ms": 11.65
+    }
+  },
+  {
+    "num_vectors": 50000,
+    "dim": 3072,
+    "k": 5,
+    "index_type": "IndexIVFFlat (nlist=223)",
+    "param": "nprobe=16",
+    "build_ms": 6573.1,
+    "recall_at_k": 1.0,
+    "latency": {
+      "count": 200,
+      "mean_ms": 18.62,
+      "p50_ms": 18.0,
+      "p95_ms": 22.32,
+      "min_ms": 16.81,
+      "max_ms": 27.55
+    }
+  },
+  {
+    "num_vectors": 50000,
+    "dim": 3072,
+    "k": 5,
+    "index_type": "IndexHNSWFlat (M=32)",
+    "param": "efSearch=16",
+    "build_ms": 74596.4,
+    "recall_at_k": 0.939,
+    "latency": {
+      "count": 200,
+      "mean_ms": 1.0,
+      "p50_ms": 0.86,
+      "p95_ms": 1.85,
+      "min_ms": 0.52,
+      "max_ms": 5.07
+    }
+  },
+  {
+    "num_vectors": 50000,
+    "dim": 3072,
+    "k": 5,
+    "index_type": "IndexHNSWFlat (M=32)",
+    "param": "efSearch=64",
+    "build_ms": 74596.4,
+    "recall_at_k": 1.0,
+    "latency": {
+      "count": 200,
+      "mean_ms": 2.4,
+      "p50_ms": 1.93,
+      "p95_ms": 4.04,
+      "min_ms": 1.2,
+      "max_ms": 36.14
+    }
+  },
+  {
+    "num_vectors": 50000,
+    "dim": 3072,
+    "k": 5,
+    "index_type": "IndexHNSWFlat (M=32)",
+    "param": "efSearch=128",
+    "build_ms": 74596.4,
+    "recall_at_k": 1.0,
+    "latency": {
+      "count": 200,
+      "mean_ms": 5.28,
+      "p50_ms": 4.51,
+      "p95_ms": 10.43,
+      "min_ms": 3.3,
+      "max_ms": 22.72
+    }
+  }
+]
